@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Imperial College of Engineering</title>
+    <!-- Google Fonts - Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗳️</text></svg>">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-alt: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        a { text-decoration: none; color: inherit; transition: var(--transition); }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .sidebar-header { margin-bottom: 2rem; }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i { font-size: 1.75rem; }
+
+        .sidebar-nav { flex: 1; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--text-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-item i { width: 20px; text-align: center; }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.75rem;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-logout:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .dashboard-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value.success { color: var(--success); }
+        .stat-value.warning { color: var(--warning); }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .main-card {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-header i { color: var(--primary); }
+
+        .card-body { padding: 1.5rem; }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            background: var(--primary);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            background: transparent;
+            color: var(--primary);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-outline:hover { background: var(--primary); color: white; }
+
+        .btn-danger {
+            color: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .btn-danger:hover { background: #dc2626; color: white; }
+
+        .result-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: var(--surface-alt);
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .result-item:last-child { margin-bottom: 0; }
+
+        .result-rank {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: white;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .result-rank.first { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+
+        .result-symbol {
+            width: 50px;
+            height: 50px;
+            background: var(--surface);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border: 2px solid var(--border);
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .result-info { flex: 1; }
+
+        .result-name {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-symbol-name {
+            font-size: 0.65rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            background: rgba(37, 99, 235, 0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+        }
+
+        .result-dept { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 3px;
+            transition: width 1s ease;
+        }
+
+        .result-stats { display: flex; align-items: center; gap: 1rem; margin-left: 1rem; }
+
+        .result-votes { font-size: 0.85rem; color: var(--text-secondary); min-width: 70px; text-align: right; }
+        .result-percentage { font-size: 1.25rem; font-weight: 700; color: var(--primary); min-width: 50px; text-align: right; }
+
+        .table-container { overflow-x: auto; }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        th, td { padding: 0.875rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+
+        th { font-weight: 600; color: var(--text-secondary); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+        td { color: var(--text-primary); }
+
+        tr:hover { background: var(--surface-alt); }
+
+        .vote-id { font-family: 'Courier New', monospace; font-weight: 700; color: var(--primary); }
+
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .page-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+            .card-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+            .result-item { flex-wrap: wrap; }
+            .result-stats { width: 100%; margin-left: 0; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-vote-yea"></i>
+                    <span>UniVote</span>
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="admin-dashboard.html" class="nav-item active">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="results.html" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Results</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="dashboard-title">Admin Dashboard</h1>
+                    <p class="dashboard-subtitle">Imperial College of Engineering - College President Election 2026</p>
+                </div>
+                <button class="btn-outline" onclick="renderResults()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-voters">500</div>
+                    <div class="stat-label">Total Voters</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value success" id="votes-cast">0</div>
+                    <div class="stat-label">Votes Cast</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value warning" id="turnout">0%</div>
+                    <div class="stat-label">Turnout</div>
+                </div>
+            </div>
+
+            <div class="main-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-bar"></i> Election Results</h3>
+                </div>
+                <div class="card-body">
+                    <div id="results-container"></div>
+                </div>
+            </div>
+
+            <div class="main-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list"></i> Voting Records</h3>
+                    <button class="btn-outline btn-danger" onclick="clearAllVotes()">
+                        <i class="fas fa-trash-alt"></i>
+                        Reset All Votes
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Email</th>
+                                    <th>Symbol</th>
+                                    <th>Symbol Name</th>
+                                    <th>Candidate</th>
+                                    <th>Department</th>
+                                    <th>Time</th>
+                                    <th>Vote Receipt ID</th>
+                                </tr>
+                            </thead>
+                            <tbody id="voting-records"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const totalVoters = 500;
+        let allVotes = [];
+        let resultsData = null;
+
+        // Calculate results from votes
+        function calculateResults(votes) {
+            const candidates = [
+                { id: 1, name: 'Swarna Roy', department: 'Lecturer, CSE Department', symbol: '📖', symbolName: 'Book', votes: 0 },
+                { id: 2, name: 'Sumaiya Akter', department: 'Lecturer, CSE Department', symbol: '🌹', symbolName: 'Rose', votes: 0 },
+                { id: 3, name: 'Sohely Sajlin', department: 'Lecturer, CSE Department', symbol: '✈️', symbolName: 'Airplane', votes: 0 },
+                { id: 4, name: 'Mazharul Islam', department: 'Lecturer, CSE Department', symbol: '🥭', symbolName: 'Mango', votes: 0 },
+                { id: 5, name: 'Jahangir Polash', department: 'Lecturer, CSE Department', symbol: '🦜', symbolName: 'Parrot', votes: 0 }
+            ];
+            
+            votes.forEach(v => {
+                const candidate = candidates.find(c => c.id === v.candidateId);
+                if (candidate) {
+                    candidate.votes++;
+                }
+            });
+            
+            return { candidates, totalVotes: votes.length };
+        }
+
+        async function loadResults() {
+            // First try to load from API (most reliable)
+            try {
+                const response = await fetch('/api/admin/votes');
+                if (response.ok) {
+                    const votesData = await response.json();
+                    if (votesData && Array.isArray(votesData) && votesData.length > 0) {
+                        allVotes = votesData;
+                        console.log('Loaded from API:', allVotes.length);
+                        return; // Success - no need to try other methods
+                    }
+                }
+            } catch(e) {
+                console.log('API load error:', e);
+            }
+            
+            // Fallback: try Firebase SDK
+            try {
+                // Load Firebase SDK
+                if (typeof firebase !== 'undefined' && firebase.database) {
+                    if (firebase.apps.length === 0) {
+                        firebase.initializeApp({
+                            apiKey: "AIzaSyBolHCTicVl3nc3aHR8ytkO47ztXxy9Bgs",
+                            authDomain: "univote-396af.firebaseapp.com",
+                            databaseURL: "https://univote-396af-default-rtdb.asia-southeast1.firebasedatabase.app",
+                            projectId: "univote-396af",
+                            storageBucket: "univote-396af.appspot.com",
+                            messagingSenderId: "1024104536172",
+                            appId: "1:1024104536172:web:734275560ce07d64d56049"
+                        });
+                    }
+                    
+                    const fbDb = firebase.database();
+                    const snapshot = await fbDb.ref('votes').once('value');
+                    const fbData = snapshot.val();
+                    if (fbData) {
+                        allVotes = Object.values(fbData);
+                        console.log('Loaded from Firebase SDK:', allVotes.length);
+                        return;
+                    }
+                }
+            } catch(e) {
+                console.log('Firebase SDK load error:', e);
+            }
+            
+            // Also check localStorage
+            const localVotes = localStorage.getItem('votes');
+            if (localVotes) {
+                const localVotesArray = JSON.parse(localVotes);
+                if (allVotes.length === 0) {
+                    allVotes = localVotesArray;
+                } else {
+                    // Merge unique votes
+                    const existingIds = new Set(allVotes.map(v => v.id));
+                    localVotesArray.forEach(v => {
+                        if (!existingIds.has(v.id)) {
+                            allVotes.push(v);
+                        }
+                    });
+                }
+                console.log('Loaded from localStorage:', allVotes.length);
+            }
+        }
+
+        async function renderResults() {
+            await loadResults();
+            
+            // Use Firebase votes for results
+            if (allVotes.length > 0) {
+                resultsData = calculateResults(allVotes);
+            } else {
+                // Fallback to localStorage
+                const localVotes = localStorage.getItem('votes');
+                if (localVotes) {
+                    const votes = JSON.parse(localVotes);
+                    resultsData = calculateResults(votes);
+                }
+            }
+            
+            const totalVotes = resultsData.totalVotes;
+            const sorted = resultsData.candidates.sort((a, b) => b.votes - a.votes);
+
+            document.getElementById('votes-cast').textContent = totalVotes;
+            document.getElementById('turnout').textContent = totalVoters > 0 ? Math.round((totalVotes / totalVoters) * 100) + '%' : '0%';
+
+            let html = '';
+            if (sorted.length === 0) {
+                html = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No votes yet</p>';
+            } else {
+                sorted.forEach((c, i) => {
+                    const pct = totalVotes > 0 ? Math.round((c.votes / totalVotes) * 100) : 0;
+                    const rankClass = i === 0 ? 'first' : '';
+                    html += '<div class="result-item"><div class="result-rank ' + rankClass + '">' + (i + 1) + '</div><div class="result-symbol">' + c.symbol + '</div><div class="result-info"><div class="result-name">' + c.name + '<span class="result-symbol-name">' + c.symbolName + '</span></div><div class="result-dept">' + c.department + '</div><div class="progress-bar"><div class="progress-fill" style="width: ' + pct + '%"></div></div></div><div class="result-stats"><div class="result-votes">' + c.votes + ' votes</div><div class="result-percentage">' + pct + '%</div></div></div>';
+                });
+            }
+            document.getElementById('results-container').innerHTML = html;
+
+            let recordsHtml = '';
+            allVotes.forEach((v, i) => {
+                const timestamp = v.timestampRaw || v.timestamp || Date.now();
+                const date = new Date(timestamp);
+                const time = date.toLocaleTimeString();
+                const day = date.toLocaleDateString();
+                const voteReceiptId = v.id || 'N/A';
+                
+                recordsHtml += '<tr><td>' + (i + 1) + '</td><td>' + (v.userEmail || 'N/A') + '</td><td style="font-size: 1.25rem;">' + (v.candidateSymbol || '') + '</td><td><span class="result-symbol-name">' + (v.candidateSymbolName || 'N/A') + '</span></td><td>' + (v.candidateName || 'N/A') + '</td><td>' + (v.candidateDepartment || 'N/A') + '</td><td>' + time + ' (' + day + ')</td><td class="vote-id">#' + voteReceiptId + '</td></tr>';
+            });
+            document.getElementById('voting-records').innerHTML = recordsHtml || '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No votes yet</td></tr>';
+        }
+
+        async function clearAllVotes() {
+            if (confirm('Are you sure you want to reset all votes? This action cannot be undone.')) {
+                try {
+                    // Clear localStorage votes
+                    localStorage.removeItem('votes');
+                    console.log('Cleared localStorage votes');
+                    
+                    const response = await fetch('/api/admin/reset-votes', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ adminKey: 'admin2026' })
+                    });
+                    
+                    if (response.ok) {
+                        alert('All votes have been reset!');
+                        renderResults();
+                    }
+                } catch (error) {
+                    console.error('Error clearing votes:', error);
+                    alert('Error clearing votes');
+                }
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        function checkAdminAuth() {
+            const stored = localStorage.getItem('currentUser');
+            if (!stored) { window.location.href = 'login.html'; return; }
+            const user = JSON.parse(stored);
+            if (user.role !== 'admin') {
+                alert('Access denied. Admin only.');
+                window.location.href = 'login.html';
+            }
+        }
+
+        document.getElementById('logout-btn').addEventListener('click', logout);
+        checkAdminAuth();
+        renderResults();
+        setInterval(renderResults, 5000);
+    </script>
+</body>
+</html>
+

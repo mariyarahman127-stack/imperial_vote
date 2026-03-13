@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Vote - UniVote</title>
+    <meta id="redirect-meta" http-equiv="refresh" content="999;url=">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-service.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        .user-info {
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .candidate-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .candidate-symbol {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .candidate-symbol-name {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .candidate-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .candidate-dept {
+            font-size: 11px;
+            color: #666;
+        }
+        .section-title {
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            margin: 5px;
+        }
+        .btn-outline {
+            border: 2px solid white;
+            color: white;
+            background: transparent;
+        }
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        .modal-symbol {
+            font-size: 64px;
+            margin: 15px 0;
+        }
+        .modal-symbol-name {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .modal-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 10px 0 5px;
+        }
+        .modal-dept {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .warning {
+            background: #fef3c7;
+            padding: 10px;
+            border-radius: 8px;
+            color: #92400e;
+            font-size: 12px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Imperial College of Engineering</h1>
+            <p>College President Election 2026</p>
+            <div class="user-info" id="user-info">Loading...</div>
+        
+        <div id="voting-section">
+            <h2 class="section-title">Select Your Candidate - Click to Vote</h2>
+            <div class="candidates-grid" id="candidates-grid"></div>
+            <div style="text-align:center;">
+                <button class="btn btn-outline" onclick="logout()">Logout</button>
+            </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirm-modal">
+        <div class="modal-content">
+            <h3>Confirm Your Vote</h3>
+            <p>You are voting for:</p>
+            <div class="modal-symbol" id="confirm-symbol"></div>
+            <div class="modal-symbol-name" id="confirm-symbol-name"></div>
+            <div class="modal-name" id="confirm-name"></div>
+            <div class="modal-dept" id="confirm-department"></div>
+            <div class="warning">This action cannot be undone!</div>
+            <div class="modal-buttons">
+                <button class="btn btn-outline" onclick="closeModal()" style="background:#eee;color:#333;">Cancel</button>
+                <button class="btn" id="confirm-btn" onclick="confirmVote()" style="background:#667eea;color:white;">Confirm Vote</button>
+            </div>
+    </div>
+    
+    <script>
+        // Candidates data - hardcoded for reliability
+        const candidates = [
+            { id: 1, name: 'Swarna Roy', department: 'Lecturer, CSE Department', symbol: '📖', symbolName: 'Book' },
+            { id: 2, name: 'Sumaiya Akter', department: 'Lecturer, CSE Department', symbol: '🌹', symbolName: 'Rose' },
+            { id: 3, name: 'Sohely Sajlin', department: 'Lecturer, CSE Department', symbol: '✈️', symbolName: 'Airplane' },
+            { id: 4, name: 'Mazharul Islam', department: 'Lecturer, CSE Department', symbol: '🥭', symbolName: 'Mango' },
+            { id: 5, name: 'Jahangir Polash', department: 'Lecturer, CSE Department', symbol: '🦜', symbolName: 'Parrot' }
+        ];
+        
+        let selectedCandidate = null;
+        let currentUser = null;
+        let hasAlreadyVoted = false;
+        
+        function init() {
+            console.log('Initializing vote page...');
+            
+            // Get user from localStorage
+            const stored = localStorage.getItem('currentUser');
+            console.log('Stored user:', stored);
+            
+            if (!stored) {
+                alert('Please login first!');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            currentUser = JSON.parse(stored);
+            console.log('User role:', currentUser.role);
+            
+            document.getElementById('user-info').textContent = 'Logged in as: ' + currentUser.email;
+            
+            // Check if user is admin - redirect to admin dashboard
+            if (currentUser.role === 'admin') {
+                alert('Admins cannot vote. Redirecting to admin dashboard.');
+                window.location.href = 'admin-dashboard.html';
+                return;
+            }
+            
+            // Check with Firebase API to verify voting status
+            checkVotingStatus();
+        }
+        
+        async function checkVotingStatus() {
+            try {
+                const response = await fetch('/api/check-vote/' + encodeURIComponent(currentUser.email));
+                const data = await response.json();
+                
+                if (data.hasVoted) {
+                    // Update localStorage with true status from Firebase
+                    currentUser.hasVoted = true;
+                    currentUser.votedFor = data.votedFor;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    // Show already voted message
+                    document.getElementById('already-voted').style.display = 'block';
+                    document.getElementById('voting-section').style.display = 'none';
+                    if (document.getElementById('voted-candidate')) {
+                        document.getElementById('voted-candidate').textContent = data.votedFor;
+                    }
+                } else {
+                    // Show voting options
+                    document.getElementById('already-voted').style.display = 'none';
+                    document.getElementById('voting-section').style.display = 'block';
+                    renderCandidates();
+                }
+            } catch(e) {
+                console.error('Error checking voting status:', e);
+                // Fallback - show voting options but let server handle duplicate check
+                renderCandidates();
+            }
+        }
+        
+        function renderCandidates() {
+            console.log('Rendering candidates, count:', candidates.length);
+            const grid = document.getElementById('candidates-grid');
+            grid.innerHTML = '';
+            
+            candidates.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'candidate-card';
+                card.onclick = function() { selectCandidate(c.id); };
+                card.innerHTML = `
+                    <div class="candidate-symbol-name">${c.symbolName}</div>
+                    <div class="candidate-symbol">${c.symbol}</div>
+                    <div class="candidate-name">${c.name}</div>
+                    <div class="candidate-dept">${c.department}</div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            console.log('Candidates rendered successfully');
+        }
+        
+        function selectCandidate(id) {
+            selectedCandidate = candidates.find(c => c.id === id);
+            console.log('Selected candidate:', selectedCandidate);
+            
+            document.getElementById('confirm-symbol').textContent = selectedCandidate.symbol;
+            document.getElementById('confirm-symbol-name').textContent = selectedCandidate.symbolName;
+            document.getElementById('confirm-name').textContent = selectedCandidate.name;
+            document.getElementById('confirm-department').textContent = selectedCandidate.department;
+            
+            document.getElementById('confirm-modal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('confirm-modal').classList.remove('active');
+            selectedCandidate = null;
+        }
+        
+        function confirmVote() {
+            if (!selectedCandidate) return;
+            
+            const btn = document.getElementById('confirm-btn');
+            btn.textContent = 'Submitting...';
+            btn.disabled = true;
+            
+            // Save vote ID first
+            const voteId = Date.now().toString().slice(-8);
+            
+            // Save to localStorage
+            currentUser.hasVoted = true;
+            currentUser.votedFor = selectedCandidate.symbol + ' ' + selectedCandidate.name + ' - ' + selectedCandidate.department;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            // Save to API (which saves to Firebase)
+            fetch('/api/vote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: currentUser.email,
+                    candidateId: selectedCandidate.id,
+                    voteId: voteId
+                })
+            }).then(response => response.json())
+            .then(data => {
+                console.log('Vote saved via API:', data);
+                
+                // Save vote receipt
+                const voteReceipt = {
+                    voteId: voteId,
+                    candidateSymbol: selectedCandidate.symbol,
+                    candidateName: selectedCandidate.name,
+                    candidateDepartment: selectedCandidate.department,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem('voteReceipt', JSON.stringify(voteReceipt));
+                
+                // Show success message
+                alert('Vote submitted successfully! Your vote ID is: ' + voteId);
+                
+                // Redirect
+                const baseUrl = window.location.origin;
+                const redirectUrl = baseUrl + '/vote-success.html?id=' + voteId + 
+                    '&symbol=' + encodeURIComponent(selectedCandidate.symbol) + 
+                    '&name=' + encodeURIComponent(selectedCandidate.name) +
+                    '&dept=' + encodeURIComponent(selectedCandidate.department);
+                window.location.href = redirectUrl;
+            })
+            .catch(error => {
+                console.error('Error saving vote:', error);
+                alert('Error saving vote. Please try again.');
+                btn.disabled = false;
+            });
+        }
+        
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+        
+        // Initialize on page load
+        window.onload = init;
+    </script>
+</body>
+</html>
